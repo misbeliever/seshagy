@@ -119,6 +119,32 @@ func TestSelectedItemAndCursorClamp(t *testing.T) {
 	}
 }
 
+func TestSyncCursorClampsSingleRowStaleCursor(t *testing.T) {
+	item := sessionmgr.Item{Kind: sessionmgr.KindHost, Name: "github.com"}
+	m := newTestModel(t)
+	m.items = []sessionmgr.Item{item}
+	m.cursorMoved = true
+	m.cursor = 5
+
+	m.syncCursor()
+
+	if m.cursor != 0 || m.cursorKey != item.Key() {
+		t.Fatalf("after sync: cursor = %d key = %q, want 0 and %q", m.cursor, m.cursorKey, item.Key())
+	}
+}
+
+func TestSetCursorClampsSingleRowIndex(t *testing.T) {
+	item := sessionmgr.Item{Kind: sessionmgr.KindHost, Name: "github.com"}
+	m := newTestModel(t)
+	m.items = []sessionmgr.Item{item}
+
+	m = m.setCursor(5)
+
+	if m.cursor != 0 || m.cursorKey != item.Key() {
+		t.Fatalf("after set: cursor = %d key = %q, want 0 and %q", m.cursor, m.cursorKey, item.Key())
+	}
+}
+
 func TestRequestPreviewReusesLoadedPayload(t *testing.T) {
 	mux := newFakeMux()
 	mux.preview = "captured"

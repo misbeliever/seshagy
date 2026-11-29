@@ -389,7 +389,7 @@ func (m *Model) syncCursor() {
 			return
 		}
 	}
-	m.cursor = clampVal(m.cursor, 0, len(rows)-1)
+	m.cursor = clampIndex(m.cursor, len(rows))
 	m.cursorKey = rows[m.cursor].item.Key()
 }
 
@@ -403,7 +403,7 @@ func (m Model) setCursor(index int) Model {
 		m.cursorKey = ""
 		return m
 	}
-	m.cursor = clampVal(index, 0, len(rows)-1)
+	m.cursor = clampIndex(index, len(rows))
 	m.cursorKey = rows[m.cursor].item.Key()
 	return m
 }
@@ -526,6 +526,17 @@ func clampVal(v, lo, hi int) int {
 		return hi
 	}
 	return v
+}
+
+// clampIndex caps index to [0, count-1], including the single-item case.
+func clampIndex(index, count int) int {
+	if count <= 0 || index < 0 {
+		return 0
+	}
+	if index >= count {
+		return count - 1
+	}
+	return index
 }
 
 func wrapCursorUp(cursor, count int) int {
